@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+body{margin:0;font-family:sans-serif;background:#f1f3f6;}
+.container{max-width:420px;margin:auto;padding-bottom:80px;}
+.header{background:#1f8f4e;color:white;padding:20px;font-size:20px;}
+.card{background:white;margin:15px;padding:15px;border-radius:15px;}
+input,select{width:100%;padding:10px;margin-top:5px;}
+button{width:100%;padding:10px;margin-top:5px;background:#1f8f4e;color:white;border:none;}
+.item{display:flex;justify-content:space-between;padding:5px 0;}
+.nav{position:fixed;bottom:0;width:100%;max-width:420px;display:flex;background:white;}
+.nav button{flex:1;background:none;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="header">⛳ 골프동호회</div>
+
+<div id="login" class="card">
+<input id="pw" type="password" placeholder="비밀번호">
+<button onclick="login()">입장</button>
+</div>
+
+<div id="app" class="hidden">
+<div id="dash" class="card"></div>
+<div id="member" class="card hidden"></div>
+<div id="money" class="card hidden"></div>
+<div id="round" class="card hidden"></div>
+</div>
+
+<div class="nav hidden" id="nav">
+<button onclick="tab('dash')">홈</button>
+<button onclick="tab('member')">회원</button>
+<button onclick="tab('money')">재무</button>
+<button onclick="tab('round')">라운딩</button>
+</div>
+</div>
+
+<script>
+const API = "여기에_URL";
+
+let role="", password="", data={};
+
+function login(){
+password = pw.value;
+
+fetch(API+`?action=login&password=${password}`)
+.then(r=>r.json())
+.then(res=>{
+if(res.role==="none"){alert("오류");return;}
+
+role=res.role;
+login.style.display="none";
+app.classList.remove("hidden");
+nav.classList.remove("hidden");
+
+load();
+tab('dash');
+});
+}
+
+function load(){
+fetch(API+"?action=getAll")
+.then(r=>r.json())
+.then(d=>{data=d;render();});
+}
+
+function render(){
+dash.innerHTML="회원:"+ (data.members.length-1);
+member.innerHTML=JSON.stringify(data.members);
+money.innerHTML=JSON.stringify(data.finance);
+round.innerHTML=JSON.stringify(data.rounds);
+}
+
+function tab(id){
+["dash","member","money","round"].forEach(x=>{
+document.getElementById(x).classList.add("hidden");
+});
+document.getElementById(id).classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
